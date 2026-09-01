@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Minimal Research Classifier",
+    "task": "classification",
+    "framework": "pytorch",
+    "summary": "只有架构和实验记录时，网站仍能清楚说明已有证据与缺失能力。",
+    "repository_revision": null
+  },
+  "mode": "results-only",
+  "language": "zh-CN",
+  "capabilities": {
+    "architecture": true,
+    "experiments": true,
+    "samples": false,
+    "layers": false,
+    "attention": false,
+    "vectors": false,
+    "text": false,
+    "adapter": false,
+    "alignment": false,
+    "faithfulness": false,
+    "provenance": true
+  },
+  "files": [
+    {
+      "path": "architecture.json",
+      "bytes": 688,
+      "sha256": "811fb70f4e275c6e3f085190afbf27c5a7e56466e3a30b11ed6eb9c35833393a"
+    },
+    {
+      "path": "experiments.json",
+      "bytes": 1503,
+      "sha256": "df1dca849b371a3203667d6c9c59cf9f11ca45892a0b7cf9c9e7bb704d73baab"
+    }
+  ],
+  "evidence_coverage": {
+    "derived": 0,
+    "measured": 8,
+    "schematic": 6,
+    "unavailable": 1
+  },
+  "limitations": [
+    {
+      "text": "未提供checkpoint和固定样本，因此不展示真实中间张量。",
+      "evidence": "unavailable"
+    },
+    {
+      "text": "架构来自项目说明，不代表已执行forward。",
+      "evidence": "schematic"
+    }
+  ],
+  "sealed_at": "2026-09-01T04:01:53+00:00",
+  "modelviz_version": "0.1.0"
+}

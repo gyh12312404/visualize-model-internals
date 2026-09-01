@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "ViT Classifier Fixture",
+    "task": "image classification",
+    "framework": "pytorch",
+    "summary": "普通ViT示例：没有文本编码器和Adapter时，相关网页章节自动隐藏。",
+    "repository_revision": "fixture-v1"
+  },
+  "mode": "bundle-render",
+  "language": "zh-CN",
+  "capabilities": {
+    "architecture": true,
+    "experiments": false,
+    "samples": true,
+    "layers": true,
+    "attention": true,
+    "vectors": true,
+    "text": false,
+    "adapter": false,
+    "alignment": false,
+    "faithfulness": false,
+    "provenance": true
+  },
+  "files": [
+    {
+      "path": "architecture.json",
+      "bytes": 890,
+      "sha256": "556c6617913b3b7f7c98e3525d2e345a98f032182ebef4d00d9912ac1fb97fd8"
+    },
+    {
+      "path": "samples/demo-image/trace.json",
+      "bytes": 2232,
+      "sha256": "fa0f38a00327cd4aab826ab8a6a8083bd9adf5e8ba36121b046a6d6f02e41bb4"
+    }
+  ],
+  "evidence_coverage": {
+    "derived": 0,
+    "measured": 0,
+    "schematic": 20,
+    "unavailable": 1
+  },
+  "limitations": [
+    {
+      "text": "这是用于测试通用页面逻辑的合成ViT fixture，不代表某个已训练模型。",
+      "evidence": "schematic"
+    },
+    {
+      "text": "未提供文本分支、Adapter和faithfulness数据。",
+      "evidence": "unavailable"
+    }
+  ],
+  "sealed_at": "2026-09-01T04:01:55+00:00",
+  "modelviz_version": "0.1.0"
+}

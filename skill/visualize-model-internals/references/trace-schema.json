@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "modelviz-trace-v1",
+  "type": "object",
+  "required": ["schema_version", "sample", "prediction", "stages", "tensors", "visualizations"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "sample": {"type": "object", "required": ["id", "label", "evidence"]},
+    "prediction": {"type": "object", "required": ["predicted", "top_k", "evidence"]},
+    "stages": {"type": "array", "items": {"type": "object", "required": ["id", "label", "description", "evidence"]}},
+    "tensors": {"type": "array", "items": {"type": "object", "required": ["name", "stage", "shape", "dtype", "evidence"]}},
+    "visualizations": {"type": "object"},
+    "forward_equivalence": {"type": "object"},
+    "faithfulness": {"type": ["object", "null"]}
+  }
+}
+

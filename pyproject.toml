@@ -1,0 +1,10 @@
+[project]
+name = "visualize-model-internals"
+version = "0.1.0"
+description = "Evidence-grounded offline visual explainers for PyTorch model internals"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

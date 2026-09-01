@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "title": "EventCLIP 双分支架构",
+  "nodes": [
+    {"id": "events", "label": "Event views", "description": "事件流分窗并转换为多个事件帧", "group": "visual", "evidence": "measured"},
+    {"id": "vision", "label": "CLIP Vision Transformer", "description": "patch与CLS经过多层自注意力", "group": "visual", "evidence": "measured"},
+    {"id": "adapter", "label": "Event Adapter", "description": "在多个事件视图之间交换信息", "group": "visual", "evidence": "measured"},
+    {"id": "text", "label": "CLIP Text Transformer", "description": "类别提示词编码为文本语义向量", "group": "text", "evidence": "measured"},
+    {"id": "similarity", "label": "视觉-文本相似度", "description": "计算每个视图与全部类别文本的分数", "group": "alignment", "evidence": "derived"},
+    {"id": "prediction", "label": "聚合与分类", "description": "跨视图聚合logits并得到概率", "group": "output", "evidence": "derived"}
+  ],
+  "edges": [
+    {"source": "events", "target": "vision", "label": "事件帧", "evidence": "measured"},
+    {"source": "vision", "target": "adapter", "label": "视觉向量", "evidence": "measured"},
+    {"source": "adapter", "target": "text", "label": "双分支在相似度处汇合", "evidence": "schematic"},
+    {"source": "text", "target": "similarity", "label": "文本向量", "evidence": "measured"},
+    {"source": "similarity", "target": "prediction", "label": "逐视图logits", "evidence": "derived"}
+  ]
+}

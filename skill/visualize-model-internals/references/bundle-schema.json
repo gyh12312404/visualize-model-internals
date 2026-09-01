@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "modelviz-bundle-v1",
+  "type": "object",
+  "required": ["schema_version", "project", "mode", "language", "capabilities", "files", "evidence_coverage"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project": {
+      "type": "object",
+      "required": ["name", "task", "framework"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "task": {"type": "string", "minLength": 1},
+        "framework": {"const": "pytorch"},
+        "summary": {"type": "string"},
+        "repository_revision": {"type": ["string", "null"]}
+      }
+    },
+    "mode": {"enum": ["architecture-only", "results-only", "bundle-render", "assisted-trace", "full-explainer"]},
+    "language": {"enum": ["zh-CN", "en", "auto"]},
+    "capabilities": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "files": {"type": "array", "items": {"$ref": "#/$defs/file"}},
+    "evidence_coverage": {"type": "object", "required": ["measured", "derived", "schematic", "unavailable"]},
+    "limitations": {"type": "array", "items": {"type": "object", "required": ["text", "evidence"]}}
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["path", "bytes", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}
+

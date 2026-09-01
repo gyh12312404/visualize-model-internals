@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "title": "ViT classifier",
+  "nodes": [
+    {"id":"image","label":"Image tensor","description":"RGB图像归一化后送入模型","group":"input","evidence":"schematic"},
+    {"id":"patch","label":"Patch embedding","description":"将图像切成patch并映射为tokens","group":"vision","evidence":"schematic"},
+    {"id":"blocks","label":"Transformer blocks","description":"CLS与patch tokens逐层交互","group":"vision","evidence":"schematic"},
+    {"id":"head","label":"Classification head","description":"CLS映射为类别logits","group":"output","evidence":"schematic"}
+  ],
+  "edges": [
+    {"source":"image","target":"patch","label":"[1,3,224,224]","evidence":"schematic"},
+    {"source":"patch","target":"blocks","label":"[1,197,768]","evidence":"schematic"},
+    {"source":"blocks","target":"head","label":"CLS [1,768]","evidence":"schematic"}
+  ]
+}

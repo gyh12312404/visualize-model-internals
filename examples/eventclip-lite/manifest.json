@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "EventCLIP Lite",
+    "task": "event-based multimodal classification",
+    "framework": "pytorch",
+    "summary": "脱敏示例：展示事件视觉分支、CLIP文本分支、Adapter、图文对齐与少样本复现实验。",
+    "repository_revision": "redacted-example"
+  },
+  "mode": "full-explainer",
+  "language": "zh-CN",
+  "capabilities": {
+    "architecture": true,
+    "experiments": true,
+    "samples": true,
+    "layers": true,
+    "attention": true,
+    "vectors": true,
+    "text": true,
+    "adapter": true,
+    "alignment": true,
+    "faithfulness": false,
+    "provenance": true
+  },
+  "files": [
+    {
+      "path": "architecture.json",
+      "bytes": 1538,
+      "sha256": "1e2a650ce4d2e31d46c9e0e1d28db821b88eac6b85238b95575991daf31c8991"
+    },
+    {
+      "path": "experiments.json",
+      "bytes": 3099,
+      "sha256": "2d2ae6d264113b94869a828ec9e560b2fd8a79d24a3be75207d69f6f389e2f0b"
+    },
+    {
+      "path": "samples/stop-sign/trace.json",
+      "bytes": 3850,
+      "sha256": "a68b47165cce12e75b17996307146e2bb4d334d81783c20cba699133f10db24d"
+    }
+  ],
+  "evidence_coverage": {
+    "derived": 3,
+    "measured": 27,
+    "schematic": 19,
+    "unavailable": 1
+  },
+  "limitations": [
+    {
+      "text": "实验准确率取自已验收的三seed汇总；示例不包含checkpoint、原始事件文件或服务器信息。",
+      "evidence": "measured"
+    },
+    {
+      "text": "逐层矩阵和向量为压缩后的教学示意，不是可用于再分析的原始张量。",
+      "evidence": "schematic"
+    },
+    {
+      "text": "本示例未附带删除/插入扰动结果，因此不声明Attention具有因果忠实性。",
+      "evidence": "unavailable"
+    }
+  ],
+  "sealed_at": "2026-09-01T04:01:54+00:00",
+  "modelviz_version": "0.1.0"
+}

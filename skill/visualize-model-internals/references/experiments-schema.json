@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "modelviz-experiments-v1",
+  "type": "object",
+  "required": ["schema_version", "rows"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dataset", "method", "x_name", "x_value", "seed", "metric", "value", "evidence"],
+        "properties": {
+          "dataset": {"type": "string"},
+          "method": {"type": "string"},
+          "x_name": {"type": "string"},
+          "x_value": {"type": "number"},
+          "seed": {"type": ["integer", "string"]},
+          "metric": {"type": "string"},
+          "value": {"type": "number"},
+          "reference_value": {"type": ["number", "null"]},
+          "evidence": {"enum": ["measured", "derived", "schematic", "unavailable"]}
+        }
+      }
+    }
+  }
+}

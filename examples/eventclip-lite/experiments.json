@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":1,"seed":0,"metric":"accuracy (%)","value":77.66,"reference_value":77.35,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":1,"seed":1,"metric":"accuracy (%)","value":77.89,"reference_value":77.35,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":1,"seed":2,"metric":"accuracy (%)","value":77.54,"reference_value":77.35,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":5,"seed":0,"metric":"accuracy (%)","value":83.46,"reference_value":82.81,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":5,"seed":1,"metric":"accuracy (%)","value":83.97,"reference_value":82.81,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":5,"seed":2,"metric":"accuracy (%)","value":83.06,"reference_value":82.81,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":20,"seed":0,"metric":"accuracy (%)","value":80.59,"reference_value":86.33,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":20,"seed":1,"metric":"accuracy (%)","value":83.74,"reference_value":86.33,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Text","x_name":"shot","x_value":20,"seed":2,"metric":"accuracy (%)","value":86.33,"reference_value":86.33,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":1,"seed":0,"metric":"accuracy (%)","value":77.14,"reference_value":77.89,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":1,"seed":1,"metric":"accuracy (%)","value":76.91,"reference_value":77.89,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":1,"seed":2,"metric":"accuracy (%)","value":77.31,"reference_value":77.89,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":5,"seed":0,"metric":"accuracy (%)","value":82.54,"reference_value":83.19,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":5,"seed":1,"metric":"accuracy (%)","value":82.94,"reference_value":83.19,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":5,"seed":2,"metric":"accuracy (%)","value":82.54,"reference_value":83.19,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":20,"seed":0,"metric":"accuracy (%)","value":86.44,"reference_value":86.41,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":20,"seed":1,"metric":"accuracy (%)","value":86.67,"reference_value":86.41,"evidence":"measured"},
+    {"dataset":"N-Caltech101","method":"Joint","x_name":"shot","x_value":20,"seed":2,"metric":"accuracy (%)","value":86.85,"reference_value":86.41,"evidence":"measured"}
+  ]
+}

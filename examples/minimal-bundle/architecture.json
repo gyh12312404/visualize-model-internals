@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "title": "Minimal classifier",
+  "nodes": [
+    {"id": "input", "label": "图像输入", "description": "固定尺寸RGB张量", "group": "input", "evidence": "schematic"},
+    {"id": "encoder", "label": "视觉编码器", "description": "提取全局视觉特征", "group": "model", "evidence": "schematic"},
+    {"id": "head", "label": "分类头", "description": "将特征映射到类别logits", "group": "output", "evidence": "schematic"}
+  ],
+  "edges": [
+    {"source": "input", "target": "encoder", "label": "预处理张量", "evidence": "schematic"},
+    {"source": "encoder", "target": "head", "label": "视觉向量", "evidence": "schematic"}
+  ]
+}

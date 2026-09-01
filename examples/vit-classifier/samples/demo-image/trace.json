@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "sample": {"id":"demo-image","label":"class-A","input_shape":[1,3,224,224],"evidence":"schematic"},
+  "prediction": {"predicted":"class-A","top_k":[{"label":"class-A","index":0,"logit":4.2,"probability":0.76},{"label":"class-B","index":1,"logit":2.1,"probability":0.18},{"label":"class-C","index":2,"logit":0.9,"probability":0.06}],"evidence":"schematic"},
+  "stages": [
+    {"id":"image","label":"Image tensor","description":"归一化RGB输入。","input_shape":"[224,224,3]","output_shape":"[1,3,224,224]","evidence":"schematic"},
+    {"id":"patch","label":"Patch embedding","description":"16×16 patch转换为196个tokens并加入CLS。","input_shape":"[1,3,224,224]","output_shape":"[1,197,768]","evidence":"schematic"},
+    {"id":"blocks","label":"Transformer blocks","description":"全局信息逐层汇入CLS token。","input_shape":"[1,197,768]","output_shape":"[1,197,768]","evidence":"schematic"},
+    {"id":"head","label":"Classifier","description":"CLS向量产生三个类别logits。","input_shape":"[1,768]","output_shape":"[1,3]","evidence":"schematic"}
+  ],
+  "tensors": [{"name":"cls","stage":"blocks","shape":[1,768],"dtype":"float32","finite":true,"evidence":"schematic"}],
+  "visualizations": {
+    "layers": [
+      {"label":"block 1","attention":[[0.10,0.08,0.06,0.05],[0.09,0.07,0.05,0.04],[0.08,0.06,0.05,0.03],[0.07,0.06,0.05,0.04]],"features":[-0.5,0.1,0.4,-0.2,0.7,0.0,-0.3,0.5,0.2,-0.1,0.6,0.3],"entropy":0.95,"evidence":"schematic"},
+      {"label":"block 6","attention":[[0.04,0.05,0.09,0.04],[0.05,0.08,0.15,0.05],[0.04,0.11,0.14,0.05],[0.03,0.05,0.05,0.03]],"features":[-0.3,0.2,0.6,-0.1,0.9,0.1,-0.2,0.8,0.4,0.0,0.7,0.5],"entropy":0.78,"evidence":"schematic"},
+      {"label":"block 12","attention":[[0.02,0.03,0.06,0.02],[0.03,0.07,0.24,0.04],[0.02,0.12,0.22,0.04],[0.01,0.03,0.04,0.01]],"features":[-0.1,0.4,0.8,0.0,1.2,0.3,-0.1,1.0,0.7,0.2,0.9,0.6],"entropy":0.59,"evidence":"schematic"}
+    ],
+    "vectors": [{"label":"Final CLS","values":[-0.12,0.24,0.48,-0.06,0.72,0.18,-0.15,0.63,0.39,0.11,0.55,0.32],"evidence":"schematic"}]
+  },
+  "forward_equivalence": {"max_abs_diff":0.0,"threshold":0.0001,"status":"PASS","evidence":"schematic"},
+  "faithfulness": null
+}
