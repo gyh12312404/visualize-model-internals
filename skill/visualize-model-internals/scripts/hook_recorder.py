@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small, project-agnostic PyTorch forward-hook recorder."""
+"""Recorder for explicit algorithm stages and optional PyTorch forward hooks."""
 
 from __future__ import annotations
 
@@ -11,10 +11,16 @@ from typing import Any, Dict, Iterable, List, Optional
 def _first_tensor(value: Any) -> Any:
     try:
         import torch
-    except ImportError as exc:  # pragma: no cover - target environment concern
-        raise RuntimeError("PyTorch is required for real tracing") from exc
-    if torch.is_tensor(value):
-        return value
+        if torch.is_tensor(value):
+            return value
+    except ImportError:
+        pass
+    try:
+        import numpy as np
+        if isinstance(value, np.ndarray) or np.isscalar(value):
+            return value
+    except ImportError:
+        pass
     if isinstance(value, dict):
         for key in ("logits", "last_hidden_state", "hidden_states", "output"):
             if key in value:
@@ -26,6 +32,13 @@ def _first_tensor(value: Any) -> Any:
             if found is not None:
                 return found
     if isinstance(value, (list, tuple)):
+        try:
+            import numpy as np
+            array = np.asarray(value)
+            if array.dtype != object:
+                return array
+        except Exception:
+            pass
         for item in value:
             found = _first_tensor(item)
             if found is not None:
@@ -34,7 +47,7 @@ def _first_tensor(value: Any) -> Any:
 
 
 class HookRecorder:
-    """Capture detached CPU arrays for configured named modules."""
+    """Capture explicit stage values and detached arrays from hookable modules."""
 
     def __init__(self, model: Any, module_paths: Iterable[str], capture_inputs: bool = False):
         self.model = model
@@ -49,8 +62,16 @@ class HookRecorder:
         if tensor is None:
             self.errors.append("{}: no tensor-like value".format(name))
             return
-        array = tensor.detach().to("cpu").contiguous().numpy()
+        if hasattr(tensor, "detach") and hasattr(tensor, "to"):
+            array = tensor.detach().to("cpu").contiguous().numpy()
+        else:
+            import numpy as np
+            array = np.asarray(tensor)
         self.arrays[name] = array
+
+    def record(self, name: str, value: Any) -> None:
+        """Record an explicit intermediate value from any Python algorithm."""
+        self._capture(name, value)
 
     def _hook(self, name: str):
         def callback(_module: Any, inputs: Any, output: Any) -> None:
@@ -60,6 +81,10 @@ class HookRecorder:
         return callback
 
     def __enter__(self) -> "HookRecorder":
+        if not self.module_paths:
+            return self
+        if not hasattr(self.model, "named_modules"):
+            raise TypeError("module_paths require a model with named_modules(); use recorder.record() for generic algorithms")
         modules = dict(self.model.named_modules())
         missing = [name for name in self.module_paths if name not in modules]
         if missing:
@@ -107,4 +132,3 @@ class HookRecorder:
         np.savez_compressed(str(path), **self.arrays)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         return digest
-

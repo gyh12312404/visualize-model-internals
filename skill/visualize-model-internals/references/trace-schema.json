@@ -10,8 +10,7 @@
     "stages": {"type": "array", "items": {"type": "object", "required": ["id", "label", "description", "evidence"]}},
     "tensors": {"type": "array", "items": {"type": "object", "required": ["name", "stage", "shape", "dtype", "evidence"]}},
     "visualizations": {"type": "object"},
-    "forward_equivalence": {"type": "object"},
+    "forward_equivalence": {"type": ["object", "null"]},
     "faithfulness": {"type": ["object", "null"]}
   }
 }
-

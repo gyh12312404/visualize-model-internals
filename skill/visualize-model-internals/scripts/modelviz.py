@@ -20,11 +20,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 EVIDENCE = {"measured", "derived", "schematic", "unavailable"}
 CAPABILITIES = (
-    "architecture", "experiments", "samples", "layers", "attention", "vectors",
-    "text", "adapter", "alignment", "faithfulness", "provenance",
+    "architecture", "architecture_diagram", "experiments", "samples", "stages",
+    "layers", "iterations", "decisions", "attention", "vectors", "text",
+    "adapter", "alignment", "faithfulness", "provenance",
 )
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
@@ -105,6 +106,12 @@ def doctor(_args: argparse.Namespace) -> Dict[str, Any]:
         torch_info["cuda_available"] = bool(torch.cuda.is_available())
         torch_info["cuda_device_count"] = int(torch.cuda.device_count()) if torch.cuda.is_available() else 0
         torch_info["devices"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+    archify_home = os.environ.get("ARCHIFY_HOME")
+    archify_candidates = [
+        Path(archify_home) / "bin" / "archify.mjs" if archify_home else None,
+        Path.home() / ".agents" / "skills" / "archify" / "bin" / "archify.mjs",
+    ]
+    archify_cli = next((str(path) for path in archify_candidates if path and path.is_file()), None)
     result = {
         "status": "PASS",
         "modelviz_version": VERSION,
@@ -112,6 +119,7 @@ def doctor(_args: argparse.Namespace) -> Dict[str, Any]:
         "platform": platform.platform(),
         "modules": modules,
         "commands": {name: shutil.which(name) for name in ("node", "npx", "git", "nvidia-smi")},
+        "archify": {"available": bool(archify_cli and shutil.which("node")), "cli": archify_cli},
         "core_ready": sys.version_info >= (3, 8),
         "trace_ready": bool(modules.get("numpy", {}).get("available") and modules.get("torch", {}).get("available")),
     }
@@ -126,7 +134,7 @@ def _scan_text_files(root: Path) -> Tuple[List[Path], str]:
     for path in root.rglob("*"):
         if not path.is_file() or any(part in ignored for part in path.parts):
             continue
-        if path.suffix.lower() not in {".py", ".md", ".toml", ".yaml", ".yml", ".json"}:
+        if path.suffix.lower() not in {".py", ".ipynb", ".js", ".ts", ".java", ".c", ".cc", ".cpp", ".h", ".hpp", ".m", ".rs", ".go", ".md", ".toml", ".yaml", ".yml", ".json"}:
             continue
         if path.stat().st_size > 1024 * 1024:
             continue
@@ -146,7 +154,11 @@ def inspect_project(args: argparse.Namespace) -> Dict[str, Any]:
     files, corpus = _scan_text_files(root)
     lower = corpus.lower()
     patterns = {
+        "source_code": r"\b(def|class|function|fn|func)\b|=>|\bmain\s*\(",
         "pytorch": r"\bimport torch\b|\bfrom torch\b|torch\.nn",
+        "numpy": r"\bimport numpy\b|\bfrom numpy\b|\bnp\.",
+        "sklearn": r"sklearn|scikit-learn",
+        "opencv": r"opencv|\bcv2\b",
         "transformer": r"transformer|multiheadattention|self[_ -]?attention",
         "vit": r"visiontransformer|\bvit[_-]|patch[_ -]?embed",
         "text": r"text[_ -]?(encoder|transformer|features)|tokenizer|prompt",
@@ -154,27 +166,37 @@ def inspect_project(args: argparse.Namespace) -> Dict[str, Any]:
         "adapter": r"adapter",
         "attention": r"attention|attn",
         "training": r"optimizer\.step|\.backward\(|train\(",
+        "iteration": r"\bfor\b|\bwhile\b|iteration|epoch|step\(",
+        "decision": r"\bif\b|\belse\b|switch|case|threshold|argmax|topk",
+        "pipeline": r"pipeline|preprocess|transform|encode|decode|forward|process",
+        "graph_algorithm": r"dijkstra|a\*|astar|breadth.first|depth.first|shortest.path|adjacency",
     }
     detections = {key: bool(re.search(pattern, lower)) for key, pattern in patterns.items()}
-    checkpoint_files = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".pt", ".pth", ".ckpt", ".safetensors"}]
+    checkpoint_files = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".pt", ".pth", ".ckpt", ".safetensors", ".onnx", ".pkl", ".joblib"}]
     result_files = [p for p in root.rglob("*") if p.is_file() and (p.name.lower() in {"result.json", "results.json", "metrics.json"} or p.suffix.lower() == ".csv")]
-    sample_files = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".npy", ".npz"}]
+    sample_files = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".bmp", ".wav", ".mp3", ".txt", ".csv", ".npy", ".npz", ".json"} and p not in result_files]
+    frameworks = [name for name in ("pytorch", "numpy", "sklearn", "opencv") if detections.get(name)]
+    has_code = bool(files and detections.get("source_code"))
     capabilities = {
-        "architecture": detections["pytorch"],
+        "architecture": has_code,
+        "architecture_diagram": has_code,
         "experiments": bool(result_files),
         "samples": bool(sample_files),
+        "stages": has_code and detections["pipeline"],
         "layers": detections["transformer"] or detections["vit"],
+        "iterations": detections["iteration"],
+        "decisions": detections["decision"],
         "attention": detections["attention"],
-        "vectors": detections["pytorch"] and bool(checkpoint_files),
+        "vectors": bool(checkpoint_files) and bool(frameworks),
         "text": detections["text"],
         "adapter": detections["adapter"],
-        "alignment": detections["text"] and detections["pytorch"],
+        "alignment": detections["text"] and bool(frameworks),
         "faithfulness": False,
         "provenance": True,
     }
-    if capabilities["architecture"] and capabilities["experiments"] and checkpoint_files and sample_files:
+    if has_code and capabilities["experiments"] and sample_files and (checkpoint_files or not detections["pytorch"]):
         mode = "full-explainer"
-    elif checkpoint_files and sample_files:
+    elif has_code and sample_files:
         mode = "assisted-trace"
     elif capabilities["experiments"] and not capabilities["architecture"]:
         mode = "results-only"
@@ -182,19 +204,42 @@ def inspect_project(args: argparse.Namespace) -> Dict[str, Any]:
         mode = "architecture-only"
     matrix = []
     needs = {
-        "architecture": "PyTorch model/forward evidence",
+        "architecture": "source code, paper pseudocode, or an explicit stage list",
+        "architecture_diagram": "architecture evidence plus Archify (optional; built-in fallback exists)",
         "experiments": "JSON/CSV result rows",
-        "vectors": "checkpoint + deterministic sample + adapter",
+        "stages": "ordered processing functions/modules and their input/output meaning",
+        "vectors": "runnable state/checkpoint + deterministic sample + adapter",
         "attention": "attention-return path or hookable module",
         "alignment": "visual/text encoders and scoring path",
         "faithfulness": "repeatable forward and perturbation protocol",
+        "iterations": "loop/iteration state exposed by code or adapter",
+        "decisions": "branch, threshold, routing, or selection evidence",
     }
-    for key in ("architecture", "experiments", "vectors", "attention", "alignment", "faithfulness"):
+    for key in ("architecture", "architecture_diagram", "stages", "experiments", "vectors", "iterations", "decisions", "attention", "alignment", "faithfulness"):
         matrix.append({"capability": key, "available": bool(capabilities[key]), "needed": None if capabilities[key] else needs[key]})
+    if has_code and sample_files and (checkpoint_files or not detections["pytorch"]):
+        readiness_level = "C-runnable-trace"
+    elif has_code and (sample_files or result_files):
+        readiness_level = "B-architecture-plus-evidence"
+    elif has_code:
+        readiness_level = "A-architecture-only"
+    else:
+        readiness_level = "0-materials-needed"
+    materials = [
+        {"name": "论文/README/设计说明", "available": any(p.suffix.lower() == ".md" for p in files), "purpose": "理解目标、术语和预期数据流"},
+        {"name": "源代码与入口", "available": has_code, "purpose": "确认真实执行顺序与分支"},
+        {"name": "可重复样本", "available": bool(sample_files), "purpose": "展示一条具体输入如何变化"},
+        {"name": "权重或运行状态", "available": bool(checkpoint_files) or (has_code and not detections["pytorch"]), "purpose": "执行真实内部追踪"},
+        {"name": "实验结果", "available": bool(result_files), "purpose": "比较配置、指标与稳定性"},
+        {"name": "可运行环境", "available": False, "purpose": "需在执行前由doctor与冒烟测试确认"},
+    ]
     result = {
         "status": "PASS",
         "repository": str(root),
         "mode": mode,
+        "readiness_level": readiness_level,
+        "frameworks": frameworks or ["unknown"],
+        "materials": materials,
         "detections": detections,
         "capabilities": capabilities,
         "capability_matrix": matrix,
@@ -210,6 +255,7 @@ def inspect_project(args: argparse.Namespace) -> Dict[str, Any]:
             "samples": [str(p.relative_to(root)) for p in sample_files[:10]],
         },
         "warnings": ["Inspection is heuristic. Confirm model entrypoints and hook paths before execution."],
+        "recommended_next_step": "先共同确认最想理解或调试的一个输入→输出问题，再生成适配器和单样本冒烟。",
     }
     if args.output:
         write_json(Path(args.output), result)
@@ -229,6 +275,98 @@ def init_adapter(args: argparse.Namespace) -> Dict[str, Any]:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template, encoding="utf-8")
     result = {"status": "PASS", "adapter": str(output), "executable": False, "reason": "TODO markers must be resolved and reviewed"}
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return result
+
+
+def _archify_component_type(node: Dict[str, Any]) -> str:
+    text = "{} {} {}".format(node.get("label", ""), node.get("description", ""), node.get("group", "")).lower()
+    if any(word in text for word in ("input", "source", "sample", "输入", "数据源")):
+        return "external"
+    if any(word in text for word in ("output", "prediction", "result", "输出", "结果", "预测")):
+        return "frontend"
+    if any(word in text for word in ("database", "store", "memory", "cache", "数据库", "存储", "状态")):
+        return "database"
+    if any(word in text for word in ("queue", "stream", "bus", "队列", "消息")):
+        return "messagebus"
+    return "backend"
+
+
+def archify_spec_command(args: argparse.Namespace) -> Dict[str, Any]:
+    """Create a conservative Archify architecture draft from architecture.json."""
+    root = Path(args.bundle).resolve()
+    architecture_path = root / "architecture.json"
+    if not architecture_path.is_file():
+        raise SystemExit("architecture.json is missing")
+    architecture = read_json(architecture_path)
+    nodes = architecture.get("nodes", [])
+    edges = architecture.get("edges", [])
+    if not nodes:
+        raise SystemExit("architecture.json has no nodes")
+    if len(nodes) > 12:
+        raise SystemExit("Archify draft supports at most 12 primary nodes; group low-level nodes first")
+    ids = {str(node.get("id")) for node in nodes}
+    depths = {node_id: 0 for node_id in ids}
+    for _ in range(len(nodes)):
+        changed = False
+        for edge in edges:
+            source, target = str(edge.get("source")), str(edge.get("target"))
+            if source in depths and target in depths and depths[target] < depths[source] + 1:
+                depths[target] = min(len(nodes) - 1, depths[source] + 1)
+                changed = True
+        if not changed:
+            break
+    columns: Dict[int, List[str]] = {}
+    for node in nodes:
+        columns.setdefault(depths[str(node.get("id"))], []).append(str(node.get("id")))
+    components = []
+    for node in nodes:
+        node_id = str(node.get("id"))
+        depth = depths[node_id]
+        row = columns[depth].index(node_id)
+        components.append({
+            "id": node_id,
+            "type": _archify_component_type(node),
+            "label": str(node.get("label", node_id)),
+            "sublabel": str(node.get("description", ""))[:72],
+            "pos": [40 + depth * 225, 130 + row * 145],
+            "size": [170, 72],
+        })
+    connections = []
+    for index, edge in enumerate(edges):
+        source, target = str(edge.get("source")), str(edge.get("target"))
+        if source not in ids or target not in ids:
+            continue
+        connections.append({
+            "id": "edge-{}".format(index + 1),
+            "from": source,
+            "to": target,
+            "label": str(edge.get("label", "forward")),
+            "variant": "emphasis" if index == 0 else "default",
+        })
+    max_depth = max(depths.values())
+    max_rows = max(len(value) for value in columns.values())
+    draft = {
+        "schema_version": 1,
+        "diagram_type": "architecture",
+        "meta": {
+            "title": str(architecture.get("title", "内部处理结构总览")),
+            "locale": "zh-CN" if args.language != "en" else "en",
+            "quality_profile": "showcase",
+            "viewBox": [max(900, 260 + max_depth * 225), max(520, 260 + max_rows * 145)],
+        },
+        "components": components,
+        "connections": connections,
+    }
+    output = Path(args.output).resolve()
+    write_json(output, draft)
+    result = {
+        "status": "PASS",
+        "output": str(output),
+        "components": len(components),
+        "connections": len(connections),
+        "next": "Review wording/topology, then run Archify validate and deliver. This command does not claim showcase acceptance.",
+    }
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return result
 
@@ -283,6 +421,14 @@ def validate_bundle_path(root: Path, strict: bool = False) -> Dict[str, Any]:
         else:
             architecture = read_json(path)
             _required(architecture, ("schema_version", "nodes", "edges"), "architecture", errors)
+    if capabilities.get("architecture_diagram"):
+        diagram = manifest.get("architecture_diagram", {})
+        _required(diagram, ("path", "format", "evidence"), "architecture_diagram", errors)
+        diagram_path = safe_relative(root, str(diagram.get("path", "")))
+        if diagram_path is None or not diagram_path.is_file():
+            errors.append("architecture_diagram capability declared but its file is missing or unsafe")
+        if diagram.get("format") not in {"archify-html", "html"}:
+            errors.append("unsupported architecture_diagram format")
     if capabilities.get("experiments"):
         path = root / "experiments.json"
         if not path.is_file():
@@ -309,8 +455,9 @@ def validate_bundle_path(root: Path, strict: bool = False) -> Dict[str, Any]:
         for state in iter_evidence(trace):
             if state not in EVIDENCE:
                 errors.append("invalid evidence state in {}: {}".format(path.relative_to(root), state))
-        diff = trace.get("forward_equivalence", {}).get("max_abs_diff")
-        threshold = trace.get("forward_equivalence", {}).get("threshold", 1e-4)
+        equivalence = trace.get("forward_equivalence") or {}
+        diff = equivalence.get("max_abs_diff")
+        threshold = equivalence.get("threshold", 1e-4)
         if diff is not None and float(diff) > float(threshold):
             errors.append("forward equivalence failed in {}: {} > {}".format(path.relative_to(root), diff, threshold))
         for tensor in trace.get("tensors", []):
@@ -322,7 +469,7 @@ def validate_bundle_path(root: Path, strict: bool = False) -> Dict[str, Any]:
             for value in tensor.get("stats", {}).values():
                 if isinstance(value, (int, float)) and not math.isfinite(float(value)):
                     errors.append("non-finite tensor stat in {}: {}".format(path.relative_to(root), tensor.get("name")))
-    actual_coverage = evidence_counts([manifest.get("limitations", []), architecture or {}, experiments or {}, traces])
+    actual_coverage = evidence_counts([manifest.get("limitations", []), manifest.get("architecture_diagram", {}), architecture or {}, experiments or {}, traces])
     declared = manifest.get("evidence_coverage", {})
     if declared and any(int(declared.get(key, 0)) != actual_coverage[key] for key in actual_coverage):
         warnings.append("declared evidence_coverage differs from recomputed coverage")
@@ -347,11 +494,17 @@ def validate_command(args: argparse.Namespace) -> Dict[str, Any]:
 
 def _load_bundle_payload(root: Path) -> Dict[str, Any]:
     manifest = read_json(root / "manifest.json")
-    payload: Dict[str, Any] = {"manifest": manifest, "architecture": None, "experiments": None, "traces": []}
+    payload: Dict[str, Any] = {"manifest": manifest, "architecture": None, "architecture_diagram": None, "experiments": None, "traces": []}
     if (root / "architecture.json").is_file():
         payload["architecture"] = read_json(root / "architecture.json")
     if (root / "experiments.json").is_file():
         payload["experiments"] = read_json(root / "experiments.json")
+    diagram = manifest.get("architecture_diagram")
+    if isinstance(diagram, dict):
+        diagram_path = safe_relative(root, str(diagram.get("path", "")))
+        if diagram_path and diagram_path.is_file():
+            payload["architecture_diagram"] = dict(diagram)
+            payload["architecture_diagram"]["html"] = diagram_path.read_text(encoding="utf-8")
     for path in sorted((root / "samples").glob("*/trace.json")) if (root / "samples").is_dir() else []:
         trace = read_json(path)
         trace["_relative_path"] = path.relative_to(root).as_posix()
@@ -393,7 +546,10 @@ def verify_command(args: argparse.Namespace) -> Dict[str, Any]:
     if not path.is_file():
         raise SystemExit("Site not found: {}".format(path))
     text = path.read_text(encoding="utf-8")
-    required = ("id=\"themeMode\"", "id=\"architectureSection\"", "id=\"provenanceSection\"", "MODEL_VIZ_DATA")
+    required = (
+        "id=\"themeMode\"", "id=\"architectureSection\"", "id=\"archifyFrame\"",
+        "id=\"readinessSection\"", "id=\"provenanceSection\"", "MODEL_VIZ_DATA",
+    )
     for marker in required:
         if marker not in text:
             errors.append("missing site marker: {}".format(marker))
@@ -480,10 +636,18 @@ def _load_module(path: Path) -> Any:
 
 
 def _to_vector(value: Any) -> List[float]:
+    if isinstance(value, (int, float)):
+        return [float(value)]
     try:
         import torch
         if torch.is_tensor(value):
             return value.detach().to("cpu").float().reshape(-1).tolist()
+    except ImportError:
+        pass
+    try:
+        import numpy as np
+        if isinstance(value, np.ndarray):
+            return np.asarray(value, dtype=float).reshape(-1).tolist()
     except ImportError:
         pass
     if isinstance(value, dict):
@@ -512,7 +676,7 @@ def seal_command(args: argparse.Namespace) -> Dict[str, Any]:
     if not manifest_path.is_file():
         raise SystemExit("manifest.json is missing")
     manifest = read_json(manifest_path)
-    values: List[Any] = [manifest.get("limitations", [])]
+    values: List[Any] = [manifest.get("limitations", []), manifest.get("architecture_diagram", {})]
     for candidate in (root / "architecture.json", root / "experiments.json"):
         if candidate.is_file():
             values.append(read_json(candidate))
@@ -594,25 +758,28 @@ def trace_command(args: argparse.Namespace) -> Dict[str, Any]:
     }
     trace_path = root / "samples" / sample_id / "trace.json"
     write_json(trace_path, trace)
+    describe_connections = getattr(module, "describe_connections", None)
+    described_edges = describe_connections() if callable(describe_connections) else description.get("connections")
     architecture = {
         "schema_version": 1,
         "title": description.get("name", "Model architecture"),
         "nodes": [{"id": s["id"], "label": s["label"], "description": s.get("description", ""), "group": s.get("group", "model"), "module_path": s.get("module_path"), "evidence": s.get("evidence", "measured")} for s in stages],
-        "edges": [{"source": stages[i]["id"], "target": stages[i + 1]["id"], "label": "forward", "evidence": "measured"} for i in range(max(0, len(stages) - 1))],
+        "edges": described_edges or [{"source": stages[i]["id"], "target": stages[i + 1]["id"], "label": "forward", "evidence": "measured"} for i in range(max(0, len(stages) - 1))],
     }
     write_json(root / "architecture.json", architecture)
     caps = {key: False for key in CAPABILITIES}
-    caps.update({"architecture": True, "samples": True, "vectors": bool(trace["tensors"]), "provenance": True})
+    caps.update({"architecture": True, "samples": True, "stages": bool(stages), "vectors": bool(trace["tensors"]), "provenance": True})
     caps["layers"] = any("layer" in s.get("id", "").lower() or "transformer" in s.get("label", "").lower() for s in stages)
     caps["text"] = bool(description.get("text_encoder"))
     caps["adapter"] = any("adapter" in s.get("label", "").lower() for s in stages)
     caps["alignment"] = caps["text"] and bool(traced_values)
     manifest = {
         "schema_version": 1,
-        "project": {"name": description.get("name", "Model"), "task": description.get("task", "inference"), "framework": "pytorch", "summary": description.get("summary", "")},
+        "project": {"name": description.get("name", "Model or algorithm"), "kind": description.get("kind", "model"), "task": description.get("task", "inference"), "framework": description.get("framework", "python"), "summary": description.get("summary", "")},
         "mode": "assisted-trace",
         "language": description.get("language", "auto"),
         "capabilities": caps,
+        "materials": description.get("materials", []),
         "files": [],
         "evidence_coverage": evidence_counts([architecture, trace]),
         "limitations": [{"text": "Faithfulness perturbation was not run.", "evidence": "unavailable"}],
@@ -653,6 +820,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("doctor"); p.set_defaults(func=doctor)
     p = sub.add_parser("inspect"); p.add_argument("--repo", required=True); p.add_argument("--output"); p.set_defaults(func=inspect_project)
     p = sub.add_parser("init-adapter"); p.add_argument("--repo", required=True); p.add_argument("--output", required=True); p.add_argument("--force", action="store_true"); p.set_defaults(func=init_adapter)
+    p = sub.add_parser("archify-spec"); p.add_argument("--bundle", required=True); p.add_argument("--output", required=True); p.add_argument("--language", choices=("zh-CN", "en"), default="zh-CN"); p.set_defaults(func=archify_spec_command)
     p = sub.add_parser("normalize-results"); p.add_argument("--input", required=True); p.add_argument("--output", required=True); p.set_defaults(func=normalize_results)
     p = sub.add_parser("seal"); p.add_argument("--bundle", required=True); p.set_defaults(func=seal_command)
     p = sub.add_parser("validate"); p.add_argument("--bundle", required=True); p.add_argument("--strict", action="store_true"); p.set_defaults(func=validate_command)

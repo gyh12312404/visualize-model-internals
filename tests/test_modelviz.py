@@ -18,7 +18,7 @@ SPEC.loader.exec_module(modelviz)
 
 class ModelvizTests(unittest.TestCase):
     def test_examples_strictly_validate(self):
-        for name in ("minimal-bundle", "eventclip-lite", "vit-classifier"):
+        for name in ("minimal-bundle", "eventclip-lite", "vit-classifier", "iterative-algorithm"):
             result = modelviz.validate_bundle_path(ROOT / "examples" / name, strict=True)
             self.assertEqual(result["status"], "PASS", result)
 
@@ -32,6 +32,16 @@ class ModelvizTests(unittest.TestCase):
             self.assertNotIn("https://", text)
             self.assertIn('"alignment":false', text)
             self.assertIn('id="themeMode"', text)
+
+    def test_eventclip_renderer_embeds_archify_at_the_top(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "index.html"
+            args = argparse.Namespace(bundle=str(ROOT / "examples" / "eventclip-lite"), output=str(output), strict=True)
+            modelviz.render_command(args)
+            text = output.read_text(encoding="utf-8")
+            self.assertIn('id="archifyFrame"', text)
+            self.assertIn('"format":"archify-html"', text)
+            self.assertIn("EventCLIP 内部数据流总览", text)
 
     def test_unsafe_manifest_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -74,6 +84,36 @@ class ModelvizTests(unittest.TestCase):
             self.assertTrue(result["capabilities"]["adapter"])
             self.assertTrue(output.is_file())
 
+    def test_inspect_detects_generic_iterative_algorithm(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            (repo / "solver.py").write_text(
+                "import numpy as np\n"
+                "def shortest_path(graph):\n"
+                "    for node in graph:\n"
+                "        if graph[node]:\n"
+                "            pass\n",
+                encoding="utf-8",
+            )
+            result = modelviz.inspect_project(argparse.Namespace(repo=str(repo), output=None))
+            self.assertIn("numpy", result["frameworks"])
+            self.assertTrue(result["capabilities"]["architecture"])
+            self.assertTrue(result["capabilities"]["iterations"])
+            self.assertTrue(result["capabilities"]["decisions"])
+
+    def test_archify_spec_is_generated_from_architecture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "diagram.archify.json"
+            result = modelviz.archify_spec_command(argparse.Namespace(
+                bundle=str(ROOT / "examples" / "minimal-bundle"),
+                output=str(output),
+                language="en",
+            ))
+            self.assertEqual(result["status"], "PASS")
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(payload["diagram_type"], "architecture")
+            self.assertGreater(len(payload["components"]), 0)
+
     def test_generated_adapter_is_inert(self):
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp) / "repo"
@@ -92,6 +132,15 @@ class ModelvizTests(unittest.TestCase):
 
 
 class HookRecorderTests(unittest.TestCase):
+    def test_generic_recorder_records_explicit_algorithm_state(self):
+        from hook_recorder import HookRecorder
+        recorder = HookRecorder(object(), [])
+        with recorder:
+            recorder.record("iteration.distances", [0.0, 2.0, 5.0])
+        self.assertEqual(recorder.handles, [])
+        self.assertIn("iteration.distances", recorder.arrays)
+        self.assertTrue(recorder.tensor_records()[0]["finite"])
+
     def test_hook_recorder_removes_hooks(self):
         try:
             import torch

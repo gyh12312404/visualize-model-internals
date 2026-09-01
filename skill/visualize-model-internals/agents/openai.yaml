@@ -1,7 +1,7 @@
 interface:
   display_name: "Model Internals Visualizer"
-  short_description: "将模型结构、真实张量与实验结果生成可交互科研解释网站"
-  default_prompt: "使用 $visualize-model-internals 分析当前模型项目，并生成基于真实证据的交互式内部过程解释网站。"
+  short_description: "把模型或算法的数据流、中间状态与结果生成可交互解释网站"
+  default_prompt: "使用 $visualize-model-internals 分析当前模型或算法项目，先盘点材料与可观察范围，再生成带Archify总图和真实证据标签的内部过程解释网站，并根据我的反馈迭代修正。"
 
 policy:
   allow_implicit_invocation: true

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "EventCLIP 内部数据流总览",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "viewBox": [1280, 700],
+    "views": [
+      {
+        "id": "visual-path",
+        "label": "视觉路径",
+        "focus": ["event-input", "vision-encoder", "adapter", "similarity", "prediction"],
+        "note": "跟随事件表示如何变成视觉向量并参与分类。"
+      },
+      {
+        "id": "text-path",
+        "label": "文本路径",
+        "focus": ["text-prompts", "text-encoder", "similarity", "prediction"],
+        "note": "查看类别提示词如何变成文本语义向量。"
+      },
+      {
+        "id": "alignment-path",
+        "label": "对齐与输出",
+        "focus": ["adapter", "text-encoder", "similarity", "prediction"],
+        "note": "视觉和文本向量在共享空间比较，再得到logit与概率。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "event-input",
+      "type": "external",
+      "label": "事件输入",
+      "sublabel": "多视角事件表示",
+      "pos": [40, 180],
+      "size": [150, 72]
+    },
+    {
+      "id": "vision-encoder",
+      "type": "backend",
+      "label": "视觉编码器",
+      "sublabel": "CLIP ViT",
+      "pos": [245, 180],
+      "size": [160, 72]
+    },
+    {
+      "id": "adapter",
+      "type": "backend",
+      "label": "视觉 Adapter",
+      "sublabel": "任务适配后的视觉向量",
+      "pos": [460, 180],
+      "size": [175, 72]
+    },
+    {
+      "id": "text-prompts",
+      "type": "external",
+      "label": "类别文本",
+      "sublabel": "prompt / label names",
+      "pos": [245, 365],
+      "size": [160, 72]
+    },
+    {
+      "id": "text-encoder",
+      "type": "backend",
+      "label": "文本编码器",
+      "sublabel": "CLIP Text Transformer",
+      "pos": [460, 365],
+      "size": [175, 72]
+    },
+    {
+      "id": "similarity",
+      "type": "messagebus",
+      "label": "共享语义空间",
+      "sublabel": "cosine × logit_scale",
+      "pos": [720, 270],
+      "size": [190, 82]
+    },
+    {
+      "id": "prediction",
+      "type": "frontend",
+      "label": "分类输出",
+      "sublabel": "logit → softmax → top-k",
+      "pos": [995, 270],
+      "size": [190, 82]
+    }
+  ],
+  "connections": [
+    {
+      "id": "event-to-vision",
+      "from": "event-input",
+      "to": "vision-encoder",
+      "label": "事件张量",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vision-to-adapter",
+      "from": "vision-encoder",
+      "to": "adapter",
+      "label": "视觉特征"
+    },
+    {
+      "id": "prompts-to-text",
+      "from": "text-prompts",
+      "to": "text-encoder",
+      "label": "token序列"
+    },
+    {
+      "id": "adapter-to-similarity",
+      "from": "adapter",
+      "to": "similarity",
+      "label": "归一化视觉向量",
+      "variant": "emphasis"
+    },
+    {
+      "id": "text-to-similarity",
+      "from": "text-encoder",
+      "to": "similarity",
+      "label": "归一化文本向量"
+    },
+    {
+      "id": "similarity-to-prediction",
+      "from": "similarity",
+      "to": "prediction",
+      "label": "类别分数",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "视觉分支",
+      "items": ["事件数据先转换成模型可接收的表示", "ViT提取特征，Adapter再做任务适配"]
+    },
+    {
+      "dot": "violet",
+      "title": "文本分支",
+      "items": ["类别名称先写成提示词", "文本编码器将提示词映射到共享语义空间"]
+    },
+    {
+      "dot": "emerald",
+      "title": "对齐与输出",
+      "items": ["视觉向量与每个文本向量计算相似度", "缩放并softmax后得到类别概率"]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "sample": {"id": "tiny-graph", "label": "A to D", "evidence": "schematic"},
+  "prediction": {"predicted": "A → C → D，总代价 4", "top_k": [], "evidence": "schematic"},
+  "stages": [
+    {"id": "input", "label": "输入图", "description": "4个节点、5条带权边，寻找A到D的最短路径。", "input_shape": "graph", "output_shape": "adjacency[4,4]", "evidence": "schematic"},
+    {"id": "initialize", "label": "初始化", "description": "distance=[0,∞,∞,∞]，队列包含A。", "input_shape": "adjacency", "output_shape": "state[4]", "evidence": "schematic"},
+    {"id": "iterate", "label": "循环选择与松弛", "description": "每轮选最短候选并更新邻居距离与前驱。", "input_shape": "queue + state", "output_shape": "updated state", "evidence": "schematic"},
+    {"id": "output", "label": "路径回溯", "description": "由D的前驱C、C的前驱A得到最终路径。", "input_shape": "predecessor[4]", "output_shape": "path[3]", "evidence": "schematic"}
+  ],
+  "tensors": [],
+  "visualizations": {
+    "steps": [
+      {"label": "初始化", "relations": [[0,2,1,0],[2,0,2,5],[1,2,0,3],[0,5,3,0]], "state": [0,99,99,99], "relation_label": "图的邻接代价", "state_label": "当前最短距离", "caption": "99仅用于显示∞，不代表真实有限距离。", "evidence": "schematic"},
+      {"label": "访问A并松弛", "relations": [[0,2,1,0],[2,0,2,5],[1,2,0,3],[0,5,3,0]], "state": [0,2,1,99], "relation_label": "图的邻接代价", "state_label": "distance[A,B,C,D]", "evidence": "schematic"},
+      {"label": "访问C并松弛", "relations": [[0,2,1,0],[2,0,2,5],[1,2,0,3],[0,5,3,0]], "state": [0,2,1,4], "relation_label": "图的邻接代价", "state_label": "distance[A,B,C,D]", "evidence": "schematic"},
+      {"label": "访问D并结束", "relations": [[0,2,1,0],[2,0,2,5],[1,2,0,3],[0,5,3,0]], "state": [0,2,1,4], "relation_label": "图的邻接代价", "state_label": "最终最短距离", "evidence": "schematic"}
+    ],
+    "vectors": [
+      {"label": "最终距离", "values": [0,2,1,4], "evidence": "schematic"},
+      {"label": "前驱索引", "values": [-1,0,0,2], "evidence": "schematic"}
+    ]
+  },
+  "forward_equivalence": null,
+  "faithfulness": null
+}

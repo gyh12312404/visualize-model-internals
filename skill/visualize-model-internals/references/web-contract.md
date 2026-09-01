@@ -7,13 +7,13 @@
 - Support light, dark, and system themes.
 - Use semantic headings, labels, native controls, and `aria-live` for changing sample details.
 - Hide sections not declared in capabilities.
-- Present architecture first, then experiments, sample trace, layers, alignment, prediction, faithfulness, and provenance when available.
+- Present the Archify global structure first when available, then material readiness, results, one sample/case trace, layers/steps/iterations, optional alignment, validation, and provenance.
 - Display evidence state beside every section.
 - Preserve long names with wrapping rather than clipping.
 
 ## Visual checks
 
-Inspect at 1024px, 736px, and 360px. Verify both light and dark themes, keyboard controls, chart marks, layer slider, sample selection, no horizontal page overflow, and no console errors.
+Inspect at 1024px, 736px, and 360px. Verify both light and dark themes, the sandboxed Archify iframe, keyboard controls, chart marks, step slider, sample selection, no horizontal page overflow, and no console errors.
 
 ## Quantitative views
 
@@ -22,4 +22,3 @@ Inspect at 1024px, 736px, and 360px. Verify both light and dark themes, keyboard
 - Label the metric and units.
 - Distinguish reproduced and reference values by both line style and text.
 - Never use color as the only encoding.
-

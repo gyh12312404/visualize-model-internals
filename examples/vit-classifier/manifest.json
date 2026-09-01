@@ -2,18 +2,42 @@
   "schema_version": 1,
   "project": {
     "name": "ViT Classifier Fixture",
+    "kind": "neural-network-model",
     "task": "image classification",
     "framework": "pytorch",
     "summary": "普通ViT示例：没有文本编码器和Adapter时，相关网页章节自动隐藏。",
     "repository_revision": "fixture-v1"
   },
   "mode": "bundle-render",
+  "readiness_level": "B · 结构与示意trace",
+  "next_question": "换成真实项目时，需要提供权重、固定输入和可运行forward，才能把示意层替换为实测层。",
   "language": "zh-CN",
+  "materials": [
+    {
+      "name": "模型结构",
+      "available": true,
+      "purpose": "说明patch、Transformer和分类头"
+    },
+    {
+      "name": "示意样本",
+      "available": true,
+      "purpose": "测试逐层交互组件"
+    },
+    {
+      "name": "真实权重与forward",
+      "available": false,
+      "purpose": "当前fixture不代表训练模型"
+    }
+  ],
   "capabilities": {
     "architecture": true,
+    "architecture_diagram": false,
     "experiments": false,
     "samples": true,
+    "stages": true,
     "layers": true,
+    "iterations": false,
+    "decisions": true,
     "attention": true,
     "vectors": true,
     "text": false,
@@ -50,6 +74,6 @@
       "evidence": "unavailable"
     }
   ],
-  "sealed_at": "2026-09-01T04:01:55+00:00",
-  "modelviz_version": "0.1.0"
+  "sealed_at": "2026-09-01T08:20:27+00:00",
+  "modelviz_version": "0.2.0"
 }

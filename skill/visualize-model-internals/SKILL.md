@@ -1,76 +1,81 @@
 ---
 name: visualize-model-internals
-description: Inspect PyTorch, Transformer, ViT, CLIP, dual-encoder, and adapter projects and turn architecture evidence, model traces, intermediate tensors, attention, multimodal alignment, logits, predictions, and experiment results into an offline interactive explanation site. Use when users ask to visualize or explain model internals, trace a sample through a neural network, compare reproduced results with a paper, build a beginner-friendly research dashboard, generate a model architecture explainer, or create a verifiable visualization bundle from code, checkpoints, samples, JSON, CSV, logs, or existing tensors.
+description: Inspect and visualize the internal data flow of neural models, classical algorithms, iterative solvers, search routines, multimodal systems, and data-processing pipelines. Use when users want to understand how an input becomes an output, inspect intermediate tensors or algorithm states, explain architecture and execution steps, compare configurations or experiments, locate shape/numeric/branch problems, plan targeted optimization or fine-tuning, or generate an evidence-labeled offline interactive explainer from papers, pseudocode, source code, checkpoints, samples, logs, JSON/CSV results, or existing traces. First-class real tracing supports Python and PyTorch; other frameworks can use normalized bundles or project adapters.
 ---
 
 # Visualize Model Internals
 
-Build evidence-grounded model explainers. Keep source repositories read-only; write adapters, traces, bundles, and sites to a separate output directory.
+Build an evidence-grounded internal-process explainer for a model, algorithm, or pipeline. Treat each use as an iteration: generate the smallest truthful version, let the user inspect it, then refine the question and evidence.
 
-## Workflow
+## Start from the user's question
 
-1. Inspect inputs before proposing execution.
-   - Run `python scripts/modelviz.py doctor` once per environment.
-   - Run `python scripts/modelviz.py inspect --repo <repo> --output <inspection.json>`.
-   - Classify the job as `architecture-only`, `results-only`, `bundle-render`, `assisted-trace`, or `full-explainer`.
-2. Read only the references needed for the chosen path.
-   - Always read `references/evidence-and-teaching.md`.
-   - Read `references/bundle-contract.md` before creating or changing a bundle.
-   - Read `references/adapter-contract.md` before tracing a model.
-   - Read `references/web-contract.md` before rendering or reviewing a site.
-3. Prefer existing evidence.
-   - Normalize existing JSON/CSV/log results before attempting model execution.
-   - Render an existing valid bundle directly.
-   - Never rerun training to obtain visualization data.
-4. For real traces, generate an adapter outside the source repository:
-   `python scripts/modelviz.py init-adapter --repo <repo> --output <adapter.py>`.
-   Review every TODO, hook path, model load, sample load, and forward call. Never execute an incomplete adapter.
-5. Require explicit user authorization before any model execution. Then run one smoke sample first:
-   `python scripts/modelviz.py trace --adapter <adapter.py> --sample-ref <sample> --output <bundle> --allow-execute`.
-   Do not expand the run unless forward equivalence and tensor validation pass.
-6. Validate, render, and statically verify in one command:
-   `python scripts/modelviz.py build --bundle <bundle> --output <site>/index.html --strict`.
-   Use the separate `validate`, `render`, and `verify` commands only when debugging a failed stage.
-8. Open the real page and inspect light, dark, 1024px, 736px, and 360px layouts. Do not claim visual acceptance from static checks alone.
+1. Identify one concrete input→output question, learning goal, suspected bug, optimization target, or comparison.
+2. Do not demand every material up front. Inventory what exists and state what each missing item prevents.
+3. Read `references/use-cases-and-materials.md` to classify readiness from level 0 to D.
+4. Run `python scripts/modelviz.py doctor` and `python scripts/modelviz.py inspect --repo <repo> --output <inspection.json>` when a repository is present.
+5. Tell the user the chosen mode, current readiness, and one recommended next question. Invite correction throughout the build.
 
-## Evidence rules
+## Select a path
 
-- Mark every value or visual as `measured`, `derived`, `schematic`, or `unavailable`.
-- Preserve source paths, configuration/checkpoint/input hashes, tensor shapes, dtypes, and generation versions.
-- Never invent missing tensors, heatmaps, paper values, or code relationships.
-- Treat PCA/t-SNE/UMAP and normalized heatmaps as derived views, not raw model space.
-- Do not describe attention as causal explanation. If faithfulness was not measured, say so.
-- If a gradient is absent or zero, display that fact; do not synthesize a plausible map.
-- Distinguish paper/reference values, individual seeds, reproduced means, and uncertainty.
-- State the validated scope. A passing subset is not a full-paper reproduction.
+- `architecture-only`: paper, pseudocode, README, or code; generate structure and explicitly schematic explanations.
+- `results-only`: result tables/logs; compare configurations without inventing internal traces.
+- `bundle-render`: validate and render an existing normalized bundle.
+- `assisted-trace`: create a reviewed adapter and run one authorized deterministic case.
+- `full-explainer`: combine architecture, real stages, intermediate state, results, and optional validation/perturbation.
 
-## Mode behavior
+Read `references/evidence-and-teaching.md` for every path and `references/bundle-contract.md` before creating a bundle.
 
-- `architecture-only`: explain proven code flow; omit tensor and prediction panels.
-- `results-only`: normalize result records and render comparisons; omit model-trace panels.
-- `bundle-render`: validate and render without touching the model repository.
-- `assisted-trace`: create and review a project adapter; require authorization before execution.
-- `full-explainer`: combine architecture, traces, alignment, predictions, faithfulness, and experiments.
+## Build the global structure first
 
-Hide unsupported sections rather than showing empty decorative panels. Follow the request language; default to Chinese when the user writes Chinese.
+1. Establish truthful nodes, branches, loops, decisions, and inputs/outputs from code, configuration, paper, or explicit schematic assumptions.
+2. Put the global diagram at the start of the website.
+3. If Archify is available, read `references/archify-integration.md`, then use the Archify Skill and its showcase validation/delivery workflow. Embed the delivered HTML through `manifest.architecture_diagram`.
+4. If Archify is unavailable, keep the built-in evidence-node diagram. Optionally generate a draft with:
+   `python scripts/modelviz.py archify-spec --bundle <bundle> --output <architecture.archify.json>`.
+5. Never let diagram polish imply evidence that the source material does not establish.
 
-## Safety and acceptance gates
+## Trace real internal state
 
-- Never train, download weights, alter experiment configs, or patch the source repository unless separately requested.
-- Reject path escapes, missing hashed files, non-finite tensors, zero-sized dimensions, or schema mismatches.
-- When official and traced forwards exist, require max absolute difference `<= 1e-4` by default.
-- When attention is declared row-normalized, require row-sum error `<= 1e-4`.
-- Ensure hooks are removed after each run and detached tensors do not retain GPU graphs.
-- Preserve failed samples and diagnostics.
-- Require a one-sample smoke PASS before batch tracing.
-- Deliver a self-contained local site with no external requests.
+Read `references/adapter-contract.md`. Generate an adapter outside the source repository:
 
-## Output
+`python scripts/modelviz.py init-adapter --repo <repo> --output <adapter.py>`
+
+- For PyTorch, configure exact `named_modules()` hook paths.
+- For generic Python algorithms, leave module paths empty and call `recorder.record(name, value)` at meaningful stages, decisions, or representative iterations.
+- Keep source repositories read-only. Do not train, download weights, or change configs unless separately requested.
+- Require explicit authorization before execution.
+- Run one smoke case first and require official/traced output difference `<= 1e-4` when numeric equivalence applies.
+- Preserve failed cases and diagnostics. Do not scale up after a failed smoke test.
+
+## Explain each stage
+
+For every layer, step, branch, or iteration answer:
+
+1. What enters, including type and shape/state.
+2. What operation occurs in plain language.
+3. What leaves and what changed.
+4. What the visual encodes.
+5. What cannot be concluded.
+
+Use `measured`, `derived`, `schematic`, or `unavailable` on every displayed fact. Attention, saliency, queue priority, feature magnitude, or execution time is not automatically causal importance.
+
+## Build and review
+
+Run:
+
+`python scripts/modelviz.py build --bundle <bundle> --output <site>/index.html --strict`
+
+Read `references/web-contract.md`. Open the real page and inspect Archify embedding, light/dark themes, 1024px, 736px, and 360px layouts, controls, console errors, and hidden unsupported sections.
+
+## Return and iterate
 
 Return:
 
-- chosen mode and capability matrix;
-- bundle and site paths;
-- validation/verification summaries;
-- measured/derived/schematic/unavailable coverage;
-- unresolved limitations and the exact additional evidence needed.
+- the selected learning/debugging question;
+- readiness and material matrix;
+- site and bundle paths;
+- validation and evidence coverage;
+- what is truly measured versus illustrative;
+- the single most useful material or question for the next iteration.
+
+Do not present the first website as permanently finished. Use feedback to revise terminology, stage granularity, samples, comparisons, or instrumentation without weakening evidence gates.

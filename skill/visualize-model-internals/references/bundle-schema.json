@@ -10,14 +10,27 @@
       "required": ["name", "task", "framework"],
       "properties": {
         "name": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "minLength": 1},
         "task": {"type": "string", "minLength": 1},
-        "framework": {"const": "pytorch"},
+        "framework": {"type": "string", "minLength": 1},
         "summary": {"type": "string"},
         "repository_revision": {"type": ["string", "null"]}
       }
     },
     "mode": {"enum": ["architecture-only", "results-only", "bundle-render", "assisted-trace", "full-explainer"]},
     "language": {"enum": ["zh-CN", "en", "auto"]},
+    "readiness_level": {"type": "string"},
+    "next_question": {"type": "string"},
+    "materials": {"type": "array", "items": {"type": "object", "required": ["name", "available", "purpose"]}},
+    "architecture_diagram": {
+      "type": "object",
+      "required": ["path", "format", "evidence"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "format": {"enum": ["archify-html", "html"]},
+        "evidence": {"enum": ["measured", "derived", "schematic", "unavailable"]}
+      }
+    },
     "capabilities": {"type": "object", "additionalProperties": {"type": "boolean"}},
     "files": {"type": "array", "items": {"$ref": "#/$defs/file"}},
     "evidence_coverage": {"type": "object", "required": ["measured", "derived", "schematic", "unavailable"]},
@@ -35,4 +48,3 @@
     }
   }
 }
-

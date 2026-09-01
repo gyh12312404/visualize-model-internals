@@ -2,18 +2,42 @@
   "schema_version": 1,
   "project": {
     "name": "Minimal Research Classifier",
+    "kind": "model-or-algorithm",
     "task": "classification",
     "framework": "pytorch",
     "summary": "只有架构和实验记录时，网站仍能清楚说明已有证据与缺失能力。",
     "repository_revision": null
   },
   "mode": "results-only",
+  "readiness_level": "B · 架构与结果",
+  "next_question": "若想理解内部过程，需要再选择一个固定样本并提供可执行入口或逐步状态日志。",
   "language": "zh-CN",
+  "materials": [
+    {
+      "name": "结构说明",
+      "available": true,
+      "purpose": "建立输入到输出的处理顺序"
+    },
+    {
+      "name": "实验结果",
+      "available": true,
+      "purpose": "比较方法与配置"
+    },
+    {
+      "name": "固定样本与中间状态",
+      "available": false,
+      "purpose": "缺失时不能展示真实内部变化"
+    }
+  ],
   "capabilities": {
     "architecture": true,
+    "architecture_diagram": false,
     "experiments": true,
     "samples": false,
+    "stages": true,
     "layers": false,
+    "iterations": false,
+    "decisions": false,
     "attention": false,
     "vectors": false,
     "text": false,
@@ -50,6 +74,6 @@
       "evidence": "schematic"
     }
   ],
-  "sealed_at": "2026-09-01T04:01:53+00:00",
-  "modelviz_version": "0.1.0"
+  "sealed_at": "2026-09-01T08:20:22+00:00",
+  "modelviz_version": "0.2.0"
 }

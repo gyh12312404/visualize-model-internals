@@ -2,18 +2,63 @@
   "schema_version": 1,
   "project": {
     "name": "EventCLIP Lite",
+    "kind": "multimodal-model",
     "task": "event-based multimodal classification",
     "framework": "pytorch",
     "summary": "脱敏示例：展示事件视觉分支、CLIP文本分支、Adapter、图文对齐与少样本复现实验。",
     "repository_revision": "redacted-example"
   },
   "mode": "full-explainer",
+  "readiness_level": "D · 架构 + 结果 + 样本解释",
+  "next_question": "下一轮可围绕一个真实失败样本，补充未经压缩的中间张量和扰动验证。",
   "language": "zh-CN",
+  "materials": [
+    {
+      "name": "论文与方法说明",
+      "available": true,
+      "purpose": "解释双编码器、Adapter与对齐目标"
+    },
+    {
+      "name": "源代码与forward",
+      "available": true,
+      "purpose": "确认视觉、文本和打分路径"
+    },
+    {
+      "name": "固定样本",
+      "available": true,
+      "purpose": "展示一条事件输入的处理过程"
+    },
+    {
+      "name": "真实复现结果",
+      "available": true,
+      "purpose": "比较shot、方法、seed和参考值"
+    },
+    {
+      "name": "原始全量张量",
+      "available": false,
+      "purpose": "当前示例仅保留压缩后的教学展示"
+    },
+    {
+      "name": "faithfulness扰动",
+      "available": false,
+      "purpose": "尚不能把Attention解释成因果证据"
+    }
+  ],
+  "architecture_diagram": {
+    "path": "assets/eventclip-architecture.archify.html",
+    "format": "archify-html",
+    "evidence": "derived",
+    "generator": "Archify 2.16"
+  },
   "capabilities": {
     "architecture": true,
+    "architecture_diagram": true,
     "experiments": true,
     "samples": true,
+    "stages": true,
     "layers": true,
+    "iterations": false,
+    "decisions": true,
     "attention": true,
     "vectors": true,
     "text": true,
@@ -29,6 +74,16 @@
       "sha256": "1e2a650ce4d2e31d46c9e0e1d28db821b88eac6b85238b95575991daf31c8991"
     },
     {
+      "path": "assets/eventclip-architecture.archify.html",
+      "bytes": 717001,
+      "sha256": "ce5e8d0973313c3d29d14efa3e9a1482926dace24ec863e604c59f2bf140dff0"
+    },
+    {
+      "path": "assets/eventclip-architecture.archify.json",
+      "bytes": 3791,
+      "sha256": "72c2919b28a097d27006dd12bef079bade252b54b2e779cf32a17dbe425766a1"
+    },
+    {
       "path": "experiments.json",
       "bytes": 3099,
       "sha256": "2d2ae6d264113b94869a828ec9e560b2fd8a79d24a3be75207d69f6f389e2f0b"
@@ -40,7 +95,7 @@
     }
   ],
   "evidence_coverage": {
-    "derived": 3,
+    "derived": 4,
     "measured": 27,
     "schematic": 19,
     "unavailable": 1
@@ -59,6 +114,6 @@
       "evidence": "unavailable"
     }
   ],
-  "sealed_at": "2026-09-01T04:01:54+00:00",
-  "modelviz_version": "0.1.0"
+  "sealed_at": "2026-09-01T08:20:25+00:00",
+  "modelviz_version": "0.2.0"
 }

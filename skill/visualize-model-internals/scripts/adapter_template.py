@@ -1,4 +1,4 @@
-"""Generated project adapter template for visualize-model-internals.
+"""Generated model/algorithm adapter template for visualize-model-internals.
 
 Keep this file outside the source repository. Replace every TODO before running.
 """
@@ -11,9 +11,14 @@ REPOSITORY = Path(r"__REPOSITORY__")
 def describe_project():
     return {
         "name": REPOSITORY.name,
-        "task": "TODO: classification or multimodal-alignment",
+        "kind": "TODO: model, algorithm, pipeline, or hybrid",
+        "task": "TODO: describe the input-to-output problem",
+        "framework": "TODO: pytorch, python, sklearn, opencv, or other",
         "language": "zh-CN",
-        "module_paths": ["TODO: exact named_modules() path"],
+        # For PyTorch hooks, list exact named_modules() paths. For a generic
+        # algorithm, leave this empty and call recorder.record(name, value)
+        # inside run_traced().
+        "module_paths": [],
         "class_names": [],
     }
 
@@ -43,7 +48,9 @@ def run_official(model, sample):
 
 
 def run_traced(model, sample, recorder):
-    raise NotImplementedError("TODO: run the mathematically equivalent forward while hooks are active")
+    # Generic algorithms can expose internal values explicitly, for example:
+    # recorder.record("iteration-1.distances", distances)
+    raise NotImplementedError("TODO: run the equivalent process and expose truthful intermediate values")
 
 
 # Optional: return JSON-serializable layer/attention/vector/alignment views.

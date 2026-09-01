@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Dijkstra Algorithm Walkthrough",
+    "kind": "iterative-algorithm",
+    "task": "shortest-path search",
+    "framework": "python",
+    "summary": "非神经网络示例：观察图搜索算法如何维护候选队列、更新距离并输出最短路径。",
+    "repository_revision": "fixture-v1"
+  },
+  "mode": "bundle-render",
+  "readiness_level": "B · 算法结构与逐步示意",
+  "next_question": "接入真实算法项目时，可在关键循环中调用recorder.record保存队列、距离和分支选择。",
+  "language": "zh-CN",
+  "materials": [
+    {
+      "name": "算法步骤",
+      "available": true,
+      "purpose": "确认初始化、选点、松弛和终止条件"
+    },
+    {
+      "name": "固定小图",
+      "available": true,
+      "purpose": "逐轮查看距离和访问状态"
+    },
+    {
+      "name": "真实项目运行日志",
+      "available": false,
+      "purpose": "当前示例用于验证通用接口"
+    }
+  ],
+  "capabilities": {
+    "architecture": true,
+    "architecture_diagram": false,
+    "experiments": false,
+    "samples": true,
+    "stages": true,
+    "layers": false,
+    "iterations": true,
+    "decisions": true,
+    "attention": false,
+    "vectors": true,
+    "text": false,
+    "adapter": false,
+    "alignment": false,
+    "faithfulness": false,
+    "provenance": true
+  },
+  "files": [
+    {
+      "path": "architecture.json",
+      "bytes": 1628,
+      "sha256": "e614313d29a54e6b80acfb0823430bfd67f0b54f158a4a3b732836f368fcbc1e"
+    },
+    {
+      "path": "samples/tiny-graph/trace.json",
+      "bytes": 2260,
+      "sha256": "fda97ba8744e4269a2bca3296c85cdd4d160b1e497c41f4c66c590291e42de2c"
+    }
+  ],
+  "evidence_coverage": {
+    "derived": 0,
+    "measured": 0,
+    "schematic": 26,
+    "unavailable": 1
+  },
+  "limitations": [
+    {
+      "text": "该小图数据是用于解释接口的确定性fixture；接入真实仓库时应由adapter记录实际循环状态。",
+      "evidence": "schematic"
+    },
+    {
+      "text": "没有运行性能基准或复杂度实验。",
+      "evidence": "unavailable"
+    }
+  ],
+  "sealed_at": "2026-09-01T08:20:30+00:00",
+  "modelviz_version": "0.2.0"
+}

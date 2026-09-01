@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "title": "Dijkstra shortest-path process",
+  "evidence": "schematic",
+  "nodes": [
+    {"id": "graph", "label": "输入图与起点", "description": "读取节点、边权和起点A。", "group": "input", "evidence": "schematic"},
+    {"id": "initialize", "label": "初始化状态", "description": "起点距离为0，其余为∞，建立候选队列。", "group": "state", "evidence": "schematic"},
+    {"id": "select", "label": "选择当前节点", "description": "取未访问节点中距离最小者。", "group": "decision", "evidence": "schematic"},
+    {"id": "relax", "label": "松弛邻边", "description": "比较旧距离与经过当前节点的新距离。", "group": "iteration", "evidence": "schematic"},
+    {"id": "stop", "label": "终止判断", "description": "目标已确定或候选队列为空时停止。", "group": "decision", "evidence": "schematic"},
+    {"id": "path", "label": "回溯最短路径", "description": "根据前驱得到A→C→D。", "group": "output", "evidence": "schematic"}
+  ],
+  "edges": [
+    {"source": "graph", "target": "initialize", "label": "读取", "evidence": "schematic"},
+    {"source": "initialize", "target": "select", "label": "候选队列", "evidence": "schematic"},
+    {"source": "select", "target": "relax", "label": "当前节点", "evidence": "schematic"},
+    {"source": "relax", "target": "stop", "label": "更新距离", "evidence": "schematic"},
+    {"source": "stop", "target": "select", "label": "继续", "evidence": "schematic"},
+    {"source": "stop", "target": "path", "label": "完成", "evidence": "schematic"}
+  ]
+}
